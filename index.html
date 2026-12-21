@@ -589,22 +589,20 @@ footer .r{color:var(--red)}
   .contact-callout .callout-tag{letter-spacing:.18em;line-height:1.8}
   .contact-callout .callout-text{font-size:24px;line-height:1.6}
 }
-/* ===== closing page: same lively type as the cover ===== */
-.contact h2.split .ch{transform:translateY(.62em) rotateX(78deg) scale(.82)}
-.contact h2.split.in .ch{transition:opacity .55s ease,transform 1.05s cubic-bezier(.18,1.5,.32,1),filter .55s ease;
-  transition-delay:calc(var(--i)*95ms)}
-.contact h2.split.settled .ch{transition:transform .38s cubic-bezier(.2,.9,.3,1.55),color .3s ease,-webkit-text-stroke-color .3s ease;transition-delay:0s}
-.contact h2.split.in .ch:hover{transform:translateY(-.085em) rotate(-4deg) scale(1.06);color:var(--red)}
-.contact h2.split.in .ch:nth-child(even):hover{transform:translateY(-.085em) rotate(4deg) scale(1.06)}
+/* ===== closing page title: gentle rise only, settles to transform:none =====
+   No rotateX / scale / proximity wave here: the previous lively-type rules
+   out-specified the generic .split.in restore, leaving chars flattened. */
+.contact h2.split .ch{opacity:0;transform:translateY(.38em);filter:none}
+.contact h2.split.in .ch,.contact h2.split.settled .ch{opacity:1;transform:none;filter:none;
+  transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1),color .3s ease,-webkit-text-stroke-color .3s ease;
+  transition-delay:calc(var(--i)*70ms)}
+.contact h2.split.settled .ch{transform:none;transition-delay:0s}
+.contact h2.split.in .ch:hover{color:var(--red)}
 .contact h2.split.in em .ch:hover{color:var(--red);-webkit-text-stroke-color:var(--red)}
-.contact h2 .ch.near{color:var(--red)}
-.contact h2 em .ch.near{color:rgba(179,39,30,.88);-webkit-text-stroke-color:var(--red)}
-.contact h2 .ch.pop{animation:charPop .55s cubic-bezier(.2,.9,.3,1.4)}
-@media(max-width:640px){.contact h2.split.in .ch{transition-delay:calc(var(--i)*75ms)}}
+@media(max-width:640px){.contact h2.split.in .ch{transition-delay:calc(var(--i)*55ms)}}
 @media(prefers-reduced-motion:reduce){
   .contact-callout .callout-text .sweep{background-size:100% 40%}
-  .contact h2.split .ch{transform:none}
-  .contact h2 .ch.pop{animation:none}
+  .contact h2.split .ch{opacity:1;transform:none;filter:none;transition:none}
 }
 </style>
 </head>
@@ -1713,59 +1711,16 @@ footer .r{color:var(--red)}
       });
     }
 
-    /* closing page type plays the same way once its entrance lands */
-    var contactEl = document.querySelector(".contact");
+    /* closing title: gentle entrance only — once it has landed, mark it
+       settled (transform:none, no stagger delay, no cursor wave) */
     var contactH2 = document.querySelector(".contact h2");
-    if (contactEl && contactH2) {
-      var contactChars = Array.prototype.slice.call(
-        contactH2.querySelectorAll(".ch")
-      ).filter(function(c){ return !c.classList.contains("sp"); });
-      contactChars.forEach(function(c){
-        c.addEventListener("pointerdown", function(){
-          c.classList.remove("pop");
-          void c.offsetWidth;
-          c.classList.add("pop");
-        });
-        c.addEventListener("animationend", function(){ c.classList.remove("pop"); });
-      });
+    if (contactH2) {
       var settlePoll = setInterval(function(){
         if (contactH2.classList.contains("in")) {
           clearInterval(settlePoll);
-          setTimeout(function(){ contactH2.classList.add("settled"); }, 1750);
+          setTimeout(function(){ contactH2.classList.add("settled"); }, 1600);
         }
       }, 250);
-      if (fine) {
-        var cWaveTick = false, cLastX = 0, cLastY = 0;
-        contactEl.addEventListener("pointermove", function(e){
-          cLastX = e.clientX; cLastY = e.clientY;
-          if (cWaveTick) return;
-          cWaveTick = true;
-          requestAnimationFrame(function(){
-            cWaveTick = false;
-            if (!contactH2.classList.contains("settled")) return;
-            contactChars.forEach(function(c){
-              var r = c.getBoundingClientRect();
-              var dx = cLastX - (r.left + r.width / 2);
-              var dy = cLastY - (r.top + r.height / 2);
-              var dist = Math.sqrt(dx * dx + dy * dy);
-              var radius = Math.max(120, r.width * 1.15);
-              var f = Math.max(0, 1 - dist / radius);
-              if (f <= 0) {
-                if (c.style.transform) c.style.transform = "";
-                c.classList.remove("near");
-                return;
-              }
-              var lift = f * f * r.height * .10;
-              var rot = (dx > 0 ? -1 : 1) * f * 5;
-              c.style.transform = "translateY(" + (-lift).toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + (1 + f * .055).toFixed(3) + ")";
-              c.classList.toggle("near", f > .42);
-            });
-          });
-        }, {passive: true});
-        contactEl.addEventListener("pointerleave", function(){
-          contactChars.forEach(function(c){ c.style.transform = ""; c.classList.remove("near"); });
-        });
-      }
     }
   }
 })();
