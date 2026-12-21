@@ -524,6 +524,44 @@ footer .r{color:var(--red)}
 .factbox .btn.resume .k{letter-spacing:.14em;font-size:9.5px}
 @media(max-width:720px){.avail-strip{gap:14px}.avail-strip .btn{margin-left:0;width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.avail-strip .tag i{animation:none}}
+/* ===== experience: one title column for every row; tighter timeline gaps ===== */
+/* same "when" column width with or without a certificate, so every
+   title (英国保诚 / 国泰海通 / 独立论文 / 专题 / HSYLC …) starts on one line */
+.exp-list{padding-left:28px}
+.exp-rail{left:7px;top:10px;bottom:10px}
+.exp-row{grid-template-columns:180px minmax(0,1fr) minmax(0,1.15fr);
+  gap:12px clamp(24px,3.2vw,42px);padding:22px 8px;align-items:start}
+.exp-row::before{left:-27.5px;top:30px}
+.exp-row .when{padding-top:7px}
+.exp-row p{padding-top:6px;min-width:0}
+.exp-row h3{min-width:0}
+.exp-row.has-cert{grid-template-columns:180px minmax(0,1fr) minmax(0,1.05fr) 216px;
+  grid-template-areas:"when title desc cert";align-items:start}
+.exp-fig{margin-top:clamp(28px,4vw,42px)}
+/* narrower tracking in the certificate column so captions wrap less
+   and the next timeline node sits closer */
+.exp-row .exp-cert .cap{padding-top:9px}
+.exp-row .exp-cert .cap .lv{letter-spacing:.16em}
+.exp-row .exp-cert .cap .fig{letter-spacing:.07em}
+@media(max-width:1080px){
+  .exp-row{grid-template-columns:160px minmax(0,1fr) minmax(0,1.15fr)}
+  /* description sits directly under its title (12px row gap); the
+     certificate spans both rows without pushing the text down */
+  .exp-row.has-cert{grid-template-columns:160px minmax(0,1fr) 210px;
+    grid-template-areas:"when title cert" "when desc cert";
+    grid-template-rows:auto 1fr;row-gap:12px}
+  .exp-row.has-cert p{padding-top:0;align-self:start}
+  .exp-row.has-cert .exp-cert{align-self:start}
+}
+@media(max-width:860px){
+  .exp-list{padding-left:22px}
+  .exp-rail{left:5px}
+  .exp-row,.exp-row.has-cert{grid-template-columns:minmax(0,1fr);gap:8px;padding:20px 2px}
+  .exp-row.has-cert{grid-template-areas:"when" "title" "desc" "cert";grid-template-rows:none;row-gap:8px}
+  .exp-row::before{left:-23.5px;top:27px}
+  .exp-row .when,.exp-row p{padding-top:0}
+  .exp-row.has-cert .exp-cert{max-width:400px;margin-top:4px}
+}
 </style>
 </head>
 <body>
