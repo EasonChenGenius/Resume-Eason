@@ -1041,6 +1041,73 @@ footer .r{color:var(--red)}
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* resume download: fetch the PDF into a blob and save it under a fixed
+     filename. A plain <a download> is not enough: in the self-contained
+     export the href becomes a data: URI, and some browsers ignore the
+     download attribute for data: URIs (saving it as e.g. "1.pdf").
+     A blob: URL always honours a.download. */
+  var RESUME_NAME = "陈逸琛_四川师范大学_金融工程.pdf";
+  function saveResumeBlob(blob){
+    if (blob.type !== "application/pdf") blob = new Blob([blob], {type: "application/pdf"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = RESUME_NAME;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  function dataUriToBlob(uri){
+    var comma = uri.indexOf(",");
+    var meta = uri.slice(0, comma);
+    var data = uri.slice(comma + 1);
+    var mime = (meta.match(/^data:([^;,]*)/) || [])[1] || "application/pdf";
+    var bytes;
+    if (/;base64/i.test(meta)) {
+      var bin = atob(data);
+      bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    } else {
+      bytes = new TextEncoder().encode(decodeURIComponent(data));
+    }
+    return new Blob([bytes], {type: mime});
+  }
+  var resumeBusy = false;
+  Array.prototype.slice.call(document.querySelectorAll("a.btn.resume")).forEach(function(link){
+    link.addEventListener("click", function(ev){
+      if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      if (resumeBusy) return;
+      resumeBusy = true;
+      var href = link.getAttribute("href") || link.href;
+      var done = function(){ resumeBusy = false; };
+      var fallback = function(){
+        /* last resort (e.g. file:// where fetch is blocked): native download */
+        done();
+        var a = document.createElement("a");
+        a.href = link.href;
+        a.download = RESUME_NAME;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+      var toBlob;
+      if (/^data:/i.test(href)) {
+        /* self-contained export: href is an inlined data: URI */
+        toBlob = fetch(href)
+          .then(function(r){ return r.blob(); })
+          .catch(function(){ return dataUriToBlob(href); });
+      } else {
+        toBlob = fetch(link.href).then(function(r){
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.blob();
+        });
+      }
+      toBlob.then(function(blob){ saveResumeBlob(blob); done(); }).catch(fallback);
+    });
+  });
+
   /* reading progress */
   var bar = document.getElementById("progress");
   function onScroll(){
