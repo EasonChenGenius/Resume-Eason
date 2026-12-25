@@ -12,7 +12,7 @@
 <meta name="description" content="陈逸琛，四川师范大学金融工程本科。求职方向：行业研究/投资研究、风险管理、财富管理、商业分析、品牌与市场营销（快消/奢侈品）、跨境电商与出海运营。实习与研究经历、荣誉奖项、六个独立开发项目。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Marcellus&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--paper:#f4f3ef;--paper2:#eceae3;--ink:#16150f;--ink2:#4c4a42;--faint:#8a877c;--hair:#c9c6ba;--red:#b3271e;--red-soft:#f3e0dc;
 --serif:"Noto Serif SC","Songti SC","STSong",serif;--sans:"Archivo","PingFang SC","Microsoft YaHei",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
@@ -821,15 +821,32 @@ footer .r{color:var(--red)}
 /* ===== this round: no black bars/curtains, EASON, soft chapter titles,
    04 reorder, 4 contact cards ===== */
 .cine-bar,.curtain{display:none!important}
-/* EASON after the big name, letter-spaced, red tag rule */
-.cover h1 .eason{display:inline-block;vertical-align:middle;margin-left:clamp(16px,2.4vw,34px);
-  font-family:var(--sans);font-weight:700;font-size:clamp(19px,2.7vw,40px);
-  letter-spacing:.38em;line-height:1.2;color:var(--red);
-  border-top:3px solid var(--red);padding-top:10px;white-space:nowrap}
+/* EASON after the big name: elegant Roman serif, baseline-aligned with
+   the lower half of 琛, no rule above it. Letters rise in one by one,
+   then lift and flush vermilion as the cursor nears (proximity wave). */
+.cover h1 .eason{display:inline-block;vertical-align:baseline;position:relative;top:.05em;
+  margin-left:clamp(16px,2.4vw,36px);
+  font-family:"Marcellus","Playfair Display",Georgia,"Times New Roman",serif;font-weight:400;
+  font-size:clamp(22px,3vw,44px);letter-spacing:.3em;line-height:1.15;
+  color:var(--ink);white-space:nowrap}
+.cover h1 .name.split .eason .ch{transform:translateY(.55em);filter:blur(3px)}
+.cover h1 .name.split.in .eason .ch{opacity:1;transform:none;filter:none;
+  transition:opacity .6s ease,transform .95s cubic-bezier(.18,1.35,.32,1),filter .6s ease,color .3s ease;
+  transition-delay:calc(200ms + var(--i)*95ms)}
+.cover h1 .name.split.settled .eason .ch{transition:transform .38s cubic-bezier(.2,.9,.3,1.55),color .3s ease;transition-delay:0s}
+.cover h1 .name.split.in .eason .ch:hover{transform:translateY(-.2em) rotate(-3deg) scale(1.09);color:var(--red)}
+.cover h1 .name.split.in .eason .ch:nth-child(even):hover{transform:translateY(-.2em) rotate(3deg) scale(1.09);color:var(--red)}
+.cover h1 .name .eason .ch.near{color:var(--red)}
 @media(max-width:640px){
   .cover h1 .name{font-size:19.5vw}
   .cover h1 .ghost{font-size:19.5vw}
-  .cover h1 .eason{font-size:15px;letter-spacing:.3em;margin-left:12px;padding-top:6px;border-top-width:2px}
+  .cover h1 .eason{font-size:14px;letter-spacing:.24em;margin-left:11px}
+}
+/* cover slogan: the four target directions, vermilion separators */
+.cover-lede .x{color:var(--red);font-weight:900;padding:0 .12em}
+@media(max-width:640px){.cover-lede{font-size:17.5px;letter-spacing:-.01em}}
+@media(prefers-reduced-motion:reduce){
+  .cover h1 .name.split .eason .ch{opacity:1;transform:none;filter:none;transition:none}
 }
 /* resume button row under cover stats (availability strip removed) */
 .cover-actions{display:flex;justify-content:flex-end;margin-top:24px}
@@ -907,7 +924,7 @@ footer .r{color:var(--red)}
     <span class="en" data-parallax="-0.035">YICHEN CHEN</span>
   </h1>
   <div class="cover-grid">
-    <p class="cover-lede">懂市场，也懂<span class="hl">用户</span>；会研究，也会<span class="hl">落地</span>。
+    <p class="cover-lede"><span class="hl">投资研究</span><span class="x">×</span><span class="hl">品牌营销</span><span class="x">×</span><span class="hl">内容运营</span><span class="x">×</span><span class="hl">跨境出海</span>
       <small>四川师范大学金融工程本科在读，班级排名 2/41、年级排名 9/120。英国保诚（香港）财富管理实习、国泰海通行业研究、全国一等奖在前；六个项目在后——长期追踪全球资本市场，把判断落到数据上。</small>
     </p>
     <div class="cover-lines">
@@ -2076,7 +2093,7 @@ footer .r{color:var(--red)}
               c.classList.remove("near");
               return;
             }
-            var lift = f * f * r.height * .10;
+            var lift = f * f * r.height * (c.closest(".eason") ? .26 : .10);
             var rot = (dx > 0 ? -1 : 1) * f * 5;
             c.style.transform = "translateY(" + (-lift).toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + (1 + f * .055).toFixed(3) + ")";
             c.classList.toggle("near", f > .42);
